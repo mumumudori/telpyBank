@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>テルピー銀行</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background: linear-gradient(155deg, #FFC98B 0%, #FFA952 48%, #FF8C2B 100%);
+      color: #3A1F0D;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 金色の差し色グラデーション（濃色背景・白カード両方で映えるリッチゴールド） */
+    .text-gold-gradient {
+      background: linear-gradient(135deg, #9c6f06 0%, #c99a1e 40%, #8f6304 75%, #b8860b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #e0b43b 0%, #c49218 55%, #9e7108 100%);
+      color: #ffffff;
+      font-weight: 800;
+      text-shadow: 0 1px 2px rgba(74, 46, 27, 0.35);
+      box-shadow: 0 4px 14px rgba(138, 92, 6, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: all 0.2s ease;
+    }
+    .btn-gold:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(138, 92, 6, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    .btn-gold:active {
+      transform: translateY(0);
+    }
+
+    /* クリームホワイト×ゴールド枠のカード */
+    .bank-card {
+      background: rgba(255, 250, 244, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(197, 155, 42, 0.42);
+      box-shadow: 0 10px 28px rgba(145, 68, 12, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .bank-card-subtle {
+      background: rgba(255, 244, 232, 0.92);
+      border: 1px solid rgba(197, 155, 42, 0.32);
+    }
+
+    .bank-input {
+      background: #ffffff;
+      border: 1.5px solid rgba(197, 155, 42, 0.45);
+      color: #3A1F0D;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .bank-input::placeholder {
+      color: #a88368;
+    }
+    .bank-input:focus {
+      outline: none;
+      border-color: #c59b2a;
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25);
+    }
+
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 235, 210, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(184, 134, 11, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="relative selection:bg-[#d4af37] selection:text-white">
+
+  <!-- 背景装飾：お酒のアイコンと音符マークを淡く散りばめる -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 select-none" aria-hidden="true">
+    <!-- 柔らかいハイライトとアンバーのグロー -->
+    <div class="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-white/30 blur-3xl"></div>
+    <div class="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-[#ffd27d]/35 blur-3xl"></div>
+    <div class="absolute -bottom-24 left-1/4 w-96 h-96 rounded-full bg-[#e66700]/20 blur-3xl"></div>
+
+    <!-- 1. ワイングラス（左上） -->
+    <svg class="absolute top-14 left-5 w-16 h-16 text-[#fff7e6] opacity-40 -rotate-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 22h8" />
+      <path d="M12 15v7" />
+      <path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z" />
+      <path d="M7.3 9h9.4" />
+    </svg>
+
+    <!-- 2. 音符マーク（右上） -->
+    <span class="absolute top-20 right-8 text-5xl text-[#fff8eb] opacity-45 rotate-12 font-serif">♪</span>
+
+    <!-- 3. カクテルグラス（左中段） -->
+    <svg class="absolute top-[28%] left-[7%] w-20 h-20 text-[#9c4200] opacity-20 rotate-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 22h8" />
+      <path d="M12 11v11" />
+      <path d="m19 3-7 8-7-8Z" />
+      <path d="m15 7 3-4" />
+      <circle cx="14.5" cy="7.5" r="1" />
+    </svg>
+
+    <!-- 4. 連桁音符（中央やや上） -->
+    <span class="absolute top-[19%] left-[46%] text-4xl text-[#fff8eb] opacity-40 -rotate-6 font-serif">♫</span>
+
+    <!-- 5. ビールジョッキ（右中段） -->
+    <svg class="absolute top-[42%] right-[5%] w-20 h-20 text-[#fff8eb] opacity-35 -rotate-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 11h1a3 3 0 0 1 0 6h-1" />
+      <path d="M9 12v6" />
+      <path d="M13 12v6" />
+      <path d="M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 0 1 0-5c.78 0 1.57.5 2.5.5S9.44 2 11 2s2 1.5 3 1.5 1.72-.5 2.5-.5a2.5 2.5 0 0 1 0 5c-.78 0-1.5-.5-2.5-.5Z" />
+      <path d="M5 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8" />
+    </svg>
+
+    <!-- 6. 音符マーク（左下） -->
+    <span class="absolute bottom-[25%] left-[9%] text-5xl text-[#9c4200] opacity-20 -rotate-12 font-serif">♬</span>
+
+    <!-- 7. ロックグラス・ウイスキー（右下） -->
+    <svg class="absolute bottom-[16%] right-[10%] w-20 h-20 text-[#9c4200] opacity-20 rotate-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 6h14l-1.5 13a2 2 0 0 1-2 1.8h-7a2 2 0 0 1-2-1.8L5 6Z" />
+      <path d="M5.6 11.5h12.8" />
+      <rect x="8.5" y="13" width="3.5" height="3.5" rx="0.6" transform="rotate(14 8.5 13)" />
+    </svg>
+
+    <!-- 8. シャンパングラス（下部中央） -->
+    <svg class="absolute bottom-8 left-[40%] w-16 h-16 text-[#fff8eb] opacity-40 rotate-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 22h8" />
+      <path d="M12 15v7" />
+      <path d="M12 15c2.2 0 4-2 4-5.5L14.5 3h-5L8 9.5C8 13 9.8 15 12 15Z" />
+      <path d="M8.5 8h7" />
+    </svg>
+
+    <!-- 9. 小さな音符アクセント -->
+    <span class="absolute top-[64%] left-[26%] text-3xl text-[#fff8eb] opacity-40 rotate-12 font-serif">♪</span>
+    <span class="absolute top-[11%] left-[27%] text-2xl text-[#9c4200] opacity-20 -rotate-12 font-serif">♫</span>
+    <span class="absolute bottom-[8%] right-[28%] text-3xl text-[#fff8eb] opacity-35 -rotate-6 font-serif">♪</span>
+  </div>
+
+  <!-- メインラッパー -->
+  <div class="relative z-10 max-w-3xl mx-auto px-3 sm:px-6 pb-20">
+
+    <!-- ヘッダー -->
+    <header class="sticky top-0 z-30 pt-3 pb-3 mb-4">
+      <div class="bank-card rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- ロゴエンブレム -->
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#f3d066] via-[#d4af37] to-[#a67c00] flex items-center justify-center shadow-md shrink-0">
+            <svg class="w-6 h-6 text-white drop-shadow-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 22h8" />
+              <path d="M12 11v11" />
+              <path d="m19 3-7 8-7-8Z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-lg sm:text-xl font-black tracking-wide text-gold-gradient truncate">テルピー銀行</h1>
+              <span class="text-[#c59b2a] text-sm shrink-0">♪</span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <p class="text-[11px] sm:text-xs text-[#7C5A43] font-medium truncate">通貨：テルピー</p>
+              <span id="syncStatusBadge" class="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-300 font-bold whitespace-nowrap">🔄 同期中...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- 手動更新ボタン（Firebase利用時に表示） -->
+          <button
+            id="syncBtn"
+            type="button"
+            onclick="manualSync()"
+            title="最新データに更新"
+            class="hidden p-2.5 rounded-xl bg-[#fff3e0] hover:bg-[#ffe4bd] border border-[#c59b2a]/45 text-[#8c6510] transition"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+          </button>
+
+          <!-- ライバー管理ボタン / ロックボタン -->
+          <button
+            id="adminToggleBtn"
+            type="button"
+            onclick="openPasswordModal()"
+            class="px-3.5 py-2 rounded-xl bg-[#fff3e0] hover:bg-[#ffe4bd] border border-[#c59b2a]/55 text-[#8c6510] text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition"
+          >
+            <span>🔑</span>
+            <span>ライバー管理</span>
+          </button>
+          <button
+            id="adminLockBtn"
+            type="button"
+            onclick="exitAdminMode()"
+            class="hidden px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-400 text-amber-900 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition"
+          >
+            <span>🔒</span>
+            <span>ロックして戻る</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- リスナー画面（公開ビュー） -->
+    <!-- ========================================================= -->
+    <main id="publicView" class="space-y-5">
+
+      <!-- 1. リスナー残高一覧 -->
+      <section class="bank-card rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-lg">🥂</span>
+            <h2 class="text-base sm:text-lg font-bold text-[#3A1F0D]">残高一覧</h2>
+            <span id="listenerCountBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-[#fdf3d0] text-[#8c6510] border border-[#c59b2a]/50 font-bold">0名</span>
+            <span id="totalSupplyBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-[#fff1e0] text-[#a34d00] border border-[#e67e22]/40 font-bold">合計 0 テルピー</span>
+          </div>
+
+          <!-- 検索＆並び替え -->
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <div class="relative flex-1 sm:w-48">
+              <input
+                type="text"
+                id="searchInput"
+                oninput="renderListenerList()"
+                placeholder="名前で検索..."
+                class="bank-input w-full pl-8 pr-3 py-2 rounded-xl text-xs sm:text-sm"
+              />
+              <svg class="w-4 h-4 text-[#a88368] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+            </div>
+            <div class="flex rounded-xl bg-[#f5e3cc] p-0.5 border border-[#c59b2a]/35 text-xs shrink-0">
+              <button
+                type="button"
+                id="sortBalanceBtn"
+                onclick="setSortMode('balance')"
+                class="px-2.5 py-1.5 rounded-lg font-bold transition bg-white text-[#8c6510] shadow-sm"
+              >残高順</button>
+              <button
+                type="button"
+                id="sortNameBtn"
+                onclick="setSortMode('name')"
+                class="px-2.5 py-1.5 rounded-lg font-bold transition text-[#7C5A43] hover:text-[#3A1F0D]"
+              >名前順</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 残高カードリスト -->
+        <div id="listenerListContainer" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-0.5">
+          <!-- JSで描画 -->
+        </div>
+      </section>
+
+      <!-- 2. テルピー 獲得・使用申請フォーム -->
+      <section class="bank-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-lg">♪</span>
+          <h2 class="text-base sm:text-lg font-bold text-[#3A1F0D]">テルピー 獲得・使用申請</h2>
+        </div>
+        <p class="text-xs text-[#7C5A43] mb-4">申請後、ライバーが承認すると残高に反映されます。</p>
+
+        <form id="requestForm" onsubmit="submitRequest(event)" class="space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- リスナー名 -->
+            <div>
+              <label for="reqName" class="block text-xs font-bold text-[#5C3419] mb-1.5">リスナー名</label>
+              <input
+                type="text"
+                id="reqName"
+                list="listenerNameSuggestions"
+                required
+                placeholder="お名前を入力"
+                class="bank-input w-full px-3.5 py-2.5 rounded-xl text-sm"
+              />
+              <datalist id="listenerNameSuggestions"></datalist>
+            </div>
+
+            <!-- 申請種別 -->
+            <div>
+              <label for="reqType" class="block text-xs font-bold text-[#5C3419] mb-1.5">申請種別</label>
+              <select id="reqType" class="bank-input w-full px-3.5 py-2.5 rounded-xl text-sm font-medium">
+                <option value="earn">獲得申請（＋ テルピーを増やす）</option>
+                <option value="spend">使用申請（－ テルピーを使う）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- 数量 -->
+            <div>
+              <label for="reqAmount" class="block text-xs font-bold text-[#5C3419] mb-1.5">数量（テルピー）</label>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="reqAmount"
+                  min="1"
+                  step="1"
+                  required
+                  inputmode="numeric"
+                  placeholder="例：100"
+                  class="bank-input w-full pl-3.5 pr-20 py-2.5 rounded-xl text-sm font-bold text-[#3A1F0D]"
+                />
+                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#9e7818] pointer-events-none">テルピー</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 mt-2">
+                <button type="button" onclick="addQuickAmount(10)" class="py-1.5 rounded-lg bg-[#fdf3d0] hover:bg-[#fae6a2] border border-[#d4af37]/50 text-xs font-bold text-[#8c6510] transition">+10</button>
+                <button type="button" onclick="addQuickAmount(50)" class="py-1.5 rounded-lg bg-[#fdf3d0] hover:bg-[#fae6a2] border border-[#d4af37]/50 text-xs font-bold text-[#8c6510] transition">+50</button>
+                <button type="button" onclick="addQuickAmount(100)" class="py-1.5 rounded-lg bg-[#fdf3d0] hover:bg-[#fae6a2] border border-[#d4af37]/50 text-xs font-bold text-[#8c6510] transition">+100</button>
+                <button type="button" onclick="addQuickAmount(500)" class="py-1.5 rounded-lg bg-[#fdf3d0] hover:bg-[#fae6a2] border border-[#d4af37]/50 text-xs font-bold text-[#8c6510] transition">+500</button>
+              </div>
+            </div>
+
+            <!-- メモ・理由 -->
+            <div>
+              <label for="reqMemo" class="block text-xs font-bold text-[#5C3419] mb-1.5">メモ・理由（任意）</label>
+              <input
+                type="text"
+                id="reqMemo"
+                placeholder="例：乾杯ギフト、特典交換など"
+                class="bank-input w-full px-3.5 py-2.5 rounded-xl text-sm"
+              />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-gold w-full py-3 rounded-xl text-sm sm:text-base tracking-wide flex items-center justify-center gap-2">
+            <span>✨ テルピーを申請する</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- 3. 承認待ち・履歴タブ -->
+      <section class="bank-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center gap-2 border-b border-[#c59b2a]/30 pb-3 mb-4">
+          <button
+            type="button"
+            id="tabPendingBtn"
+            onclick="switchPublicTab('pending')"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#fdf3d0] text-[#8c6510] border border-[#c59b2a]/55 flex items-center gap-1.5 transition"
+          >
+            <span>⏳ 承認待ち</span>
+            <span id="publicPendingCount" class="px-1.5 py-0.5 text-[11px] rounded-full bg-[#c59b2a] text-white font-black">0</span>
+          </button>
+          <button
+            type="button"
+            id="tabHistoryBtn"
+            onclick="switchPublicTab('history')"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-[#7C5A43] hover:text-[#3A1F0D] border border-transparent transition"
+          >
+            <span>📜 最近の履歴</span>
+          </button>
+        </div>
+
+        <!-- 承認待ち一覧 -->
+        <div id="publicPendingContainer" class="space-y-2.5 max-h-[300px] overflow-y-auto pr-0.5"></div>
+
+        <!-- 履歴一覧 -->
+        <div id="publicHistoryContainer" class="hidden space-y-2.5 max-h-[300px] overflow-y-auto pr-0.5"></div>
+      </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- ライバー管理画面（パスワード認証後） -->
+    <!-- ========================================================= -->
+    <section id="adminView" class="hidden space-y-5">
+
+      <!-- 管理モードバナー -->
+      <div class="rounded-2xl bg-gradient-to-r from-[#fff3d6] via-[#ffe8b3] to-[#fff3d6] border border-[#c59b2a]/60 px-4 py-3 flex items-center justify-between gap-2 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">👑</span>
+          <div>
+            <p class="text-xs sm:text-sm font-bold text-[#785305]">ライバー管理モード中</p>
+            <p class="text-[11px] text-[#7C5A43]">申請の承認・却下、残高の直接調整、パスワード変更が可能です</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. 承認待ち申請リスト -->
+      <section class="bank-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2">
+            <span>⏳</span>
+            <h2 class="text-base sm:text-lg font-bold text-[#3A1F0D]">承認待ち申請</h2>
+            <span id="adminPendingBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 font-bold">0件</span>
+          </div>
+        </div>
+
+        <div id="adminPendingContainer" class="space-y-3"></div>
+      </section>
+
+      <!-- 2. リスナー管理・残高直接編集 -->
+      <section class="bank-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center gap-2">
+          <span>🍷</span>
+          <h2 class="text-base sm:text-lg font-bold text-[#3A1F0D]">リスナー管理・残高直接編集</h2>
+        </div>
+
+        <!-- 新規リスナー追加 -->
+        <form onsubmit="addNewListener(event)" class="bank-card-subtle rounded-xl p-3.5 flex flex-col sm:flex-row gap-2.5">
+          <input
+            type="text"
+            id="newListenerName"
+            required
+            placeholder="新規リスナー名"
+            class="bank-input flex-1 px-3 py-2 rounded-xl text-sm"
+          />
+          <input
+            type="number"
+            id="newListenerBalance"
+            min="0"
+            step="1"
+            value="0"
+            inputmode="numeric"
+            placeholder="初期テルピー"
+            class="bank-input w-full sm:w-36 px-3 py-2 rounded-xl text-sm font-bold"
+          />
+          <button type="submit" class="btn-gold px-4 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap">
+            ＋ リスナー追加
+          </button>
+        </form>
+
+        <!-- 管理用リスナーリスト -->
+        <div id="adminListenersContainer" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-0.5"></div>
+      </section>
+
+      <!-- 2.5 履歴の管理（テストログ削除） -->
+      <section class="bank-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span>📜</span>
+            <h2 class="text-base sm:text-lg font-bold text-[#3A1F0D]">履歴の管理（テストログ削除）</h2>
+          </div>
+          <button
+            type="button"
+            onclick="confirmClearAllHistory()"
+            class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 text-xs font-bold transition"
+          >履歴を全消去</button>
+        </div>
+        <div id="adminHistoryContainer" class="space-y-2 max-h-[260px] overflow-y-auto pr-0.5"></div>
+      </section>
+
+      <!-- 3. 設定・バックアップ -->
+      <section class="bank-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center gap-2">
+          <span>⚙️</span>
+          <h2 class="text-base sm:text-lg font-bold text-[#3A1F0D]">管理設定・データバックアップ</h2>
+        </div>
+
+        <!-- パスワード変更 -->
+        <form onsubmit="changeAdminPassword(event)" class="bank-card-subtle rounded-xl p-3.5 space-y-2.5">
+          <label class="block text-xs font-bold text-[#5C3419]">ライバー管理パスワードの変更</label>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              type="password"
+              id="newAdminPassword"
+              required
+              minlength="4"
+              placeholder="新しいパスワード（4文字以上）"
+              class="bank-input flex-1 px-3 py-2 rounded-xl text-sm"
+            />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#fdf3d0] hover:bg-[#fae6a2] border border-[#c59b2a]/55 text-[#8c6510] text-xs sm:text-sm font-bold transition">
+              パスワードを更新
+            </button>
+          </div>
+        </form>
+
+        <!-- JSONバックアップ -->
+        <div class="bank-card-subtle rounded-xl p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold text-[#3A1F0D]">データのバックアップ（JSON）</p>
+            <p id="storageModeInfo" class="text-[11px] text-[#7C5A43]">保存先を確認中...</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="exportBackupJson()"
+              class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-white hover:bg-[#fff8ee] border border-[#c59b2a]/45 text-xs font-bold text-[#3A1F0D] transition"
+            >
+              ⬇️ 書き出し
+            </button>
+            <label class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-white hover:bg-[#fff8ee] border border-[#c59b2a]/45 text-xs font-bold text-[#3A1F0D] text-center cursor-pointer transition">
+              ⬆️ 読み込み
+              <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+    </section>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- モーダル：ライバー管理パスワード入力 -->
+  <!-- ========================================================= -->
+  <div id="passwordModal" class="hidden fixed inset-0 z-50 bg-[#3A1F0D]/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bank-card w-full max-w-sm rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#3A1F0D] flex items-center gap-2">
+          <span>🔑</span>
+          <span>ライバー管理ログイン</span>
+        </h3>
+        <button type="button" onclick="closePasswordModal()" class="text-[#7C5A43] hover:text-[#3A1F0D] p-1 text-lg leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-[#7C5A43]">管理用パスワードを入力してください。（初期パスワード：<code class="text-[#8c6510] font-bold bg-[#fdf3d0] px-1.5 py-0.5 rounded">0000</code>）</p>
+      <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+        <input
+          type="password"
+          id="adminPasswordInput"
+          required
+          placeholder="パスワード"
+          class="bank-input w-full px-3.5 py-2.5 rounded-xl text-sm"
+        />
+        <p id="passwordErrorMsg" class="hidden text-xs text-rose-600 font-bold">パスワードが正しくありません。</p>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closePasswordModal()" class="flex-1 py-2.5 rounded-xl bg-[#f5e3cc] hover:bg-[#ebd3b5] text-xs font-bold text-[#5C3419] transition">
+            キャンセル
+          </button>
+          <button type="submit" class="btn-gold flex-1 py-2.5 rounded-xl text-xs">
+            ロック解除
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- モーダル：削除確認ダイアログ -->
+  <!-- ========================================================= -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-[#3A1F0D]/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bank-card w-full max-w-sm rounded-2xl p-5 space-y-4">
+      <h3 id="confirmModalTitle" class="text-base font-bold text-[#3A1F0D]">確認</h3>
+      <p id="confirmModalMessage" class="text-xs text-[#5C3419] leading-relaxed"></p>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-[#f5e3cc] hover:bg-[#ebd3b5] text-xs font-bold text-[#5C3419] transition">
+          キャンセル
+        </button>
+        <button type="button" id="confirmModalActionBtn" onclick="executeConfirmAction()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-md transition">
+          実行する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * Firebase Realtime Database 連携設定
+     * =========================================================================
+     */
+    const FIREBASE_DB_URL = "https://telpybank-default-rtdb.asia-southeast1.firebasedatabase.app/";
+
+    const LOCAL_STORAGE_KEY = "terupy_bank_data_v1";
+    const CURRENCY_NAME = "テルピー";
+
+    // アプリ全体の状態
+    let appData = {
+      password: "0000",
+      listeners: [],
+      pending: [],
+      history: []
+    };
+
+    let isAdminMode = false;
+    let sortMode = "balance";
+    let publicTab = "pending";
+    let pendingConfirmCallback = null;
+    let pollTimer = null;
+
+    // 初期サンプルデータ
+    function getDefaultData() {
+      return {
+        password: "0000",
+        listeners: [
+          { id: "l_sample_1", name: "常連リスナーA", balance: 500 },
+          { id: "l_sample_2", name: "常連リスナーB", balance: 250 }
+        ],
+        pending: [],
+        history: []
+      };
+    }
+
+    // データ構造の正規化
+    function normalizeData(raw) {
+      const def = getDefaultData();
+      if (!raw || typeof raw !== "object") return def;
+      return {
+        password: typeof raw.password === "string" && raw.password.length > 0 ? raw.password : "0000",
+        listeners: Array.isArray(raw.listeners) ? raw.listeners : [],
+        pending: Array.isArray(raw.pending) ? raw.pending : [],
+        history: Array.isArray(raw.history) ? raw.history : []
+      };
+    }
+
+    // HTMLエスケープ
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // 数値フォーマット
+    function formatNum(num) {
+      return Number(num || 0).toLocaleString("ja-JP");
+    }
+
+    // 日時フォーマット
+    function formatDate(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return "";
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      const h = String(d.getHours()).padStart(2, "0");
+      const min = String(d.getMinutes()).padStart(2, "0");
+      return `${m}/${day} ${h}:${min}`;
+    }
+
+    // トースト通知
+    function showToast(message) {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "bg-[#3A1F0D]/95 border border-[#d4af37]/70 text-[#fff8eb] text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-xl transition-all duration-300 text-center";
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(8px)";
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    // カスタム確認モーダル
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById("confirmModalTitle").textContent = title;
+      document.getElementById("confirmModalMessage").textContent = message;
+      pendingConfirmCallback = onConfirm;
+      document.getElementById("confirmModal").classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmCallback = null;
+      document.getElementById("confirmModal").classList.add("hidden");
+    }
+
+    function executeConfirmAction() {
+      const cb = pendingConfirmCallback;
+      closeConfirmModal();
+      if (typeof cb === "function") cb();
+    }
+
+    // FirebaseエンドポイントURL取得
+    function getFirebaseEndpoint() {
+      const base = FIREBASE_DB_URL.trim().replace(/\/+$/, "");
+      return base ? `${base}/telpybank.json` : "";
+    }
+
+    // 同期ステータス表示の更新
+    function updateSyncStatus(state) {
+      const badge = document.getElementById("syncStatusBadge");
+      if (!badge) return;
+      if (state === "syncing") {
+        badge.textContent = "🔄 同期中...";
+        badge.className = "text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-300 font-bold whitespace-nowrap";
+      } else if (state === "synced") {
+        badge.textContent = "☁️ クラウド同期済";
+        badge.className = "text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-300 font-bold whitespace-nowrap";
+      } else {
+        badge.textContent = "⚠️ オフライン";
+        badge.className = "text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-300 font-bold whitespace-nowrap";
+      }
+    }
+
+    // =========================================================================
+    // データ読み込み・保存
+    // =========================================================================
+    async function loadData(silent = false) {
+      const endpoint = getFirebaseEndpoint();
+      if (endpoint) {
+        updateSyncStatus("syncing");
+        try {
+          const res = await fetch(endpoint, { cache: "no-store" });
+          if (!res.ok) throw new Error("Firebase fetch failed");
+          const remote = await res.json();
+          if (remote && typeof remote === "object") {
+            appData = normalizeData(remote);
+            try {
+              localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appData));
+            } catch (_) {}
+          } else {
+            appData = getDefaultData();
+            await saveData();
+          }
+          updateSyncStatus("synced");
+        } catch (err) {
+          console.error(err);
+          updateSyncStatus("offline");
+          if (!silent) showToast("クラウド同期に失敗しました（オフライン表示）");
+          loadFromLocal();
+        }
+      } else {
+        loadFromLocal();
+      }
+      renderAll();
+    }
+
+    function loadFromLocal() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw) {
+          appData = normalizeData(JSON.parse(raw));
+        } else {
+          appData = getDefaultData();
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appData));
+        }
+      } catch (e) {
+        console.error("localStorage load error:", e);
+        appData = getDefaultData();
+      }
+    }
+
+    async function saveData() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        console.error("localStorage save error:", e);
+      }
+
+      const endpoint = getFirebaseEndpoint();
+      if (endpoint) {
+        updateSyncStatus("syncing");
+        try {
+          const res = await fetch(endpoint, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(appData)
+          });
+          if (!res.ok) throw new Error("Firebase PUT failed");
+          updateSyncStatus("synced");
+        } catch (err) {
+          console.error(err);
+          updateSyncStatus("offline");
+          showToast("クラウド保存に失敗しました");
+        }
+      }
+    }
+
+    async function manualSync() {
+      await loadData(false);
+      showToast("最新データに更新しました");
+    }
+
+    // =========================================================================
+    // ライバー管理モード認証
+    // =========================================================================
+    function openPasswordModal() {
+      document.getElementById("passwordErrorMsg").classList.add("hidden");
+      document.getElementById("adminPasswordInput").value = "";
+      document.getElementById("passwordModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("adminPasswordInput").focus(), 50);
+    }
+
+    function closePasswordModal() {
+      document.getElementById("passwordModal").classList.add("hidden");
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById("adminPasswordInput").value;
+      if (input === appData.password) {
+        isAdminMode = true;
+        closePasswordModal();
+        document.getElementById("publicView").classList.add("hidden");
+        document.getElementById("adminView").classList.remove("hidden");
+        document.getElementById("adminToggleBtn").classList.add("hidden");
+        document.getElementById("adminLockBtn").classList.remove("hidden");
+        renderAll();
+        showToast("ライバー管理モードに入りました");
+      } else {
+        document.getElementById("passwordErrorMsg").classList.remove("hidden");
+      }
+    }
+
+    function exitAdminMode() {
+      isAdminMode = false;
+      document.getElementById("adminView").classList.add("hidden");
+      document.getElementById("publicView").classList.remove("hidden");
+      document.getElementById("adminLockBtn").classList.add("hidden");
+      document.getElementById("adminToggleBtn").classList.remove("hidden");
+      renderAll();
+      showToast("管理画面をロックしました");
+    }
+
+    // =========================================================================
+    // 画面描画関数群
+    // =========================================================================
+    function setSortMode(mode) {
+      sortMode = mode;
+      const balBtn = document.getElementById("sortBalanceBtn");
+      const nameBtn = document.getElementById("sortNameBtn");
+      if (mode === "balance") {
+        balBtn.className = "px-2.5 py-1.5 rounded-lg font-bold transition bg-white text-[#8c6510] shadow-sm";
+        nameBtn.className = "px-2.5 py-1.5 rounded-lg font-bold transition text-[#7C5A43] hover:text-[#3A1F0D]";
+      } else {
+        nameBtn.className = "px-2.5 py-1.5 rounded-lg font-bold transition bg-white text-[#8c6510] shadow-sm";
+        balBtn.className = "px-2.5 py-1.5 rounded-lg font-bold transition text-[#7C5A43] hover:text-[#3A1F0D]";
+      }
+      renderListenerList();
+    }
+
+    function switchPublicTab(tab) {
+      publicTab = tab;
+      const pBtn = document.getElementById("tabPendingBtn");
+      const hBtn = document.getElementById("tabHistoryBtn");
+      const pBox = document.getElementById("publicPendingContainer");
+      const hBox = document.getElementById("publicHistoryContainer");
+
+      if (tab === "pending") {
+        pBtn.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#fdf3d0] text-[#8c6510] border border-[#c59b2a]/55 flex items-center gap-1.5 transition";
+        hBtn.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-[#7C5A43] hover:text-[#3A1F0D] border border-transparent transition";
+        pBox.classList.remove("hidden");
+        hBox.classList.add("hidden");
+      } else {
+        hBtn.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#fdf3d0] text-[#8c6510] border border-[#c59b2a]/55 transition";
+        pBtn.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-[#7C5A43] hover:text-[#3A1F0D] border border-transparent flex items-center gap-1.5 transition";
+        hBox.classList.remove("hidden");
+        pBox.classList.add("hidden");
+      }
+    }
+
+    function renderAll() {
+      renderListenerList();
+      renderDatalist();
+      renderPublicPendingAndHistory();
+      if (isAdminMode) {
+        renderAdminPending();
+        renderAdminListeners();
+        renderAdminHistory();
+      }
+    }
+
+    function renderListenerList() {
+      const container = document.getElementById("listenerListContainer");
+      const badge = document.getElementById("listenerCountBadge");
+      const totalBadge = document.getElementById("totalSupplyBadge");
+      const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+
+      const totalSupply = appData.listeners.reduce((acc, l) => acc + (Number(l.balance) || 0), 0);
+      if (totalBadge) {
+        totalBadge.textContent = `合計 ${formatNum(totalSupply)} ${CURRENCY_NAME}`;
+      }
+
+      let list = [...appData.listeners];
+      if (query) {
+        list = list.filter(l => l.name.toLowerCase().includes(query));
+      }
+
+      if (sortMode === "balance") {
+        list.sort((a, b) => b.balance - a.balance || a.name.localeCompare(b.name, "ja"));
+      } else {
+        list.sort((a, b) => a.name.localeCompare(b.name, "ja"));
+      }
+
+      badge.textContent = `${list.length}名`;
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-xs sm:text-sm text-[#7C5A43]">
+            該当するリスナーがいません
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map((l, idx) => {
+        let rankStyle = "bg-[#fdf3d0] border-[#c59b2a]/45 text-[#8c6510]";
+        let rankLabel = String(idx + 1);
+        if (sortMode === "balance" && !query) {
+          if (idx === 0) {
+            rankStyle = "bg-gradient-to-br from-amber-300 to-yellow-500 border-amber-600 text-white shadow-sm";
+            rankLabel = "👑";
+          } else if (idx === 1) {
+            rankStyle = "bg-gradient-to-br from-slate-200 to-slate-400 border-slate-500 text-white shadow-sm";
+            rankLabel = "2";
+          } else if (idx === 2) {
+            rankStyle = "bg-gradient-to-br from-orange-200 to-amber-600 border-amber-700 text-white shadow-sm";
+            rankLabel = "3";
+          }
+        }
+        return `
+          <div class="bank-card-subtle rounded-xl px-4 py-3 flex items-center justify-between gap-3 hover:border-[#c59b2a]/60 transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-full border text-[11px] font-bold flex items-center justify-center shrink-0 ${rankStyle}">
+                ${rankLabel}
+              </span>
+              <span class="font-bold text-sm sm:text-base text-[#3A1F0D] truncate">${escapeHtml(l.name)}</span>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-base sm:text-lg font-black text-gold-gradient">${formatNum(l.balance)}</span>
+              <span class="text-[11px] font-bold text-[#8c6510] ml-1">${CURRENCY_NAME}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDatalist() {
+      const datalist = document.getElementById("listenerNameSuggestions");
+      datalist.innerHTML = appData.listeners
+        .map(l => `<option value="${escapeHtml(l.name)}"></option>`)
+        .join("");
+    }
+
+    function renderPublicPendingAndHistory() {
+      document.getElementById("publicPendingCount").textContent = appData.pending.length;
+
+      // 承認待ち
+      const pContainer = document.getElementById("publicPendingContainer");
+      if (appData.pending.length === 0) {
+        pContainer.innerHTML = `<div class="text-center py-6 text-xs text-[#7C5A43]">現在承認待ちの申請はありません</div>`;
+      } else {
+        pContainer.innerHTML = appData.pending.map(req => {
+          const isEarn = req.type === "earn";
+          const sign = isEarn ? "＋" : "－";
+          const badgeClass = isEarn
+            ? "bg-emerald-50 text-emerald-700 border-emerald-300"
+            : "bg-rose-50 text-rose-700 border-rose-300";
+          return `
+            <div class="bank-card-subtle rounded-xl p-3 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] px-2 py-0.5 rounded-md border font-bold ${badgeClass}">
+                    ${isEarn ? "獲得申請" : "使用申請"}
+                  </span>
+                  <span class="font-bold text-sm text-[#3A1F0D] truncate">${escapeHtml(req.name)}</span>
+                  <span class="text-[11px] text-[#7C5A43]">${formatDate(req.createdAt)}</span>
+                </div>
+                ${req.memo ? `<p class="text-xs text-[#5C3419] mt-1 truncate">メモ：${escapeHtml(req.memo)}</p>` : ""}
+              </div>
+              <div class="text-right shrink-0">
+                <span class="text-sm sm:text-base font-black ${isEarn ? "text-emerald-700" : "text-rose-600"}">
+                  ${sign}${formatNum(req.amount)}
+                </span>
+                <span class="text-[11px] text-[#7C5A43] block">${CURRENCY_NAME}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // 最近の履歴
+      const hContainer = document.getElementById("publicHistoryContainer");
+      if (appData.history.length === 0) {
+        hContainer.innerHTML = `<div class="text-center py-6 text-xs text-[#7C5A43]">履歴はまだありません</div>`;
+      } else {
+        hContainer.innerHTML = appData.history.slice(0, 30).map(item => {
+          const isApproved = item.status === "approved";
+          const isEarn = item.type === "earn";
+          const sign = isEarn ? "＋" : "－";
+          return `
+            <div class="bank-card-subtle rounded-xl p-3 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] px-2 py-0.5 rounded-md font-bold ${isApproved ? "bg-[#fdf3d0] text-[#8c6510] border border-[#c59b2a]/50" : "bg-stone-100 text-stone-500 border border-stone-300"}">
+                    ${isApproved ? "承認済" : "却下"}
+                  </span>
+                  <span class="font-bold text-sm text-[#3A1F0D] truncate">${escapeHtml(item.name)}</span>
+                  <span class="text-[11px] text-[#7C5A43]">${formatDate(item.resolvedAt || item.createdAt)}</span>
+                </div>
+                ${item.memo ? `<p class="text-xs text-[#5C3419] mt-1 truncate">メモ：${escapeHtml(item.memo)}</p>` : ""}
+              </div>
+              <div class="text-right shrink-0">
+                <span class="text-sm font-extrabold ${!isApproved ? "line-through text-stone-400" : isEarn ? "text-emerald-700" : "text-rose-600"}">
+                  ${sign}${formatNum(item.amount)} ${CURRENCY_NAME}
+                </span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    // =========================================================================
+    // リスナー操作
+    // =========================================================================
+    function addQuickAmount(delta) {
+      const amountInput = document.getElementById("reqAmount");
+      const current = parseInt(amountInput.value, 10) || 0;
+      amountInput.value = current + delta;
+    }
+
+    async function submitRequest(e) {
+      e.preventDefault();
+      const name = document.getElementById("reqName").value.trim();
+      const type = document.getElementById("reqType").value;
+      const amount = Math.floor(Number(document.getElementById("reqAmount").value));
+      const memo = document.getElementById("reqMemo").value.trim();
+
+      if (!name) {
+        showToast("リスナー名を入力してください");
+        return;
+      }
+      if (!amount || amount <= 0) {
+        showToast("1以上の数量を入力してください");
+        return;
+      }
+
+      if (type === "spend") {
+        const existing = appData.listeners.find(l => l.name === name);
+        const currentBal = existing ? existing.balance : 0;
+        if (currentBal < amount) {
+          showToast(`残高不足です（現在の残高：${formatNum(currentBal)} ${CURRENCY_NAME}）`);
+          return;
+        }
+      }
+
+      const newReq = {
+        id: "req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        name,
+        type,
+        amount,
+        memo,
+        createdAt: new Date().toISOString()
+      };
+
+      appData.pending.unshift(newReq);
+      await saveData();
+
+      document.getElementById("reqAmount").value = "";
+      document.getElementById("reqMemo").value = "";
+      switchPublicTab("pending");
+      renderAll();
+      showToast("テルピー申請を送信しました！");
+    }
+
+    // =========================================================================
+    // ライバー管理操作
+    // =========================================================================
+    function renderAdminPending() {
+      const container = document.getElementById("adminPendingContainer");
+      const badge = document.getElementById("adminPendingBadge");
+      badge.textContent = `${appData.pending.length}件`;
+
+      if (appData.pending.length === 0) {
+        container.innerHTML = `<div class="text-center py-6 text-xs text-[#7C5A43]">承認待ちの申請はありません</div>`;
+        return;
+      }
+
+      container.innerHTML = appData.pending.map(req => {
+        const isEarn = req.type === "earn";
+        const sign = isEarn ? "＋" : "－";
+        return `
+          <div class="bank-card-subtle rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] px-2 py-0.5 rounded-md font-bold ${isEarn ? "bg-emerald-50 text-emerald-700 border border-emerald-300" : "bg-rose-50 text-rose-700 border border-rose-300"}">
+                  ${isEarn ? "獲得" : "使用"}
+                </span>
+                <span class="font-bold text-sm text-[#3A1F0D]">${escapeHtml(req.name)}</span>
+                <span class="text-sm font-black ${isEarn ? "text-emerald-700" : "text-rose-600"}">
+                  ${sign}${formatNum(req.amount)} ${CURRENCY_NAME}
+                </span>
+                <span class="text-[11px] text-[#7C5A43]">${formatDate(req.createdAt)}</span>
+              </div>
+              ${req.memo ? `<p class="text-xs text-[#5C3419]">メモ：${escapeHtml(req.memo)}</p>` : ""}
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onclick="approveRequest('${req.id}')"
+                class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition"
+              >
+                ✓ 承認
+              </button>
+              <button
+                type="button"
+                onclick="rejectRequest('${req.id}')"
+                class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 text-xs font-bold transition"
+              >
+                ✕ 却下
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function approveRequest(reqId) {
+      const idx = appData.pending.findIndex(r => r.id === reqId);
+      if (idx === -1) return;
+      const req = appData.pending[idx];
+
+      let listener = appData.listeners.find(l => l.name === req.name);
+      if (!listener) {
+        listener = {
+          id: "l_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          name: req.name,
+          balance: 0
+        };
+        appData.listeners.push(listener);
+      }
+
+      if (req.type === "earn") {
+        listener.balance += req.amount;
+      } else {
+        listener.balance = Math.max(0, listener.balance - req.amount);
+      }
+
+      appData.pending.splice(idx, 1);
+      appData.history.unshift({
+        ...req,
+        status: "approved",
+        resolvedAt: new Date().toISOString()
+      });
+
+      await saveData();
+      renderAll();
+      showToast(`${req.name}さんの申請を承認しました`);
+    }
+
+    async function rejectRequest(reqId) {
+      const idx = appData.pending.findIndex(r => r.id === reqId);
+      if (idx === -1) return;
+      const req = appData.pending[idx];
+
+      appData.pending.splice(idx, 1);
+      appData.history.unshift({
+        ...req,
+        status: "rejected",
+        resolvedAt: new Date().toISOString()
+      });
+
+      await saveData();
+      renderAll();
+      showToast(`${req.name}さんの申請を却下しました`);
+    }
+
+    function renderAdminListeners() {
+      const container = document.getElementById("adminListenersContainer");
+      const sorted = [...appData.listeners].sort((a, b) => b.balance - a.balance || a.name.localeCompare(b.name, "ja"));
+
+      if (sorted.length === 0) {
+        container.innerHTML = `<div class="text-center py-6 text-xs text-[#7C5A43]">登録されているリスナーがいません</div>`;
+        return;
+      }
+
+      container.innerHTML = sorted.map(l => `
+        <div class="bank-card-subtle rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="font-bold text-sm text-[#3A1F0D] truncate">${escapeHtml(l.name)}</div>
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1 sm:w-36">
+              <input
+                type="number"
+                id="editBal_${l.id}"
+                min="0"
+                step="1"
+                value="${l.balance}"
+                inputmode="numeric"
+                class="bank-input w-full pl-2.5 pr-14 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-right"
+              />
+              <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#8c6510] font-bold pointer-events-none">${CURRENCY_NAME}</span>
+            </div>
+            <button
+              type="button"
+              onclick="updateListenerBalance('${l.id}')"
+              class="px-3 py-1.5 rounded-lg bg-[#fdf3d0] hover:bg-[#fae6a2] border border-[#c59b2a]/55 text-[#8c6510] text-xs font-bold transition shrink-0"
+            >
+              保存
+            </button>
+            <button
+              type="button"
+              onclick="confirmDeleteListener('${l.id}')"
+              title="リスナー削除"
+              class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 text-xs font-bold transition shrink-0"
+            >
+              削除
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function addNewListener(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById("newListenerName");
+      const balInput = document.getElementById("newListenerBalance");
+      const name = nameInput.value.trim();
+      const balance = Math.max(0, Math.floor(Number(balInput.value) || 0));
+
+      if (!name) return;
+      if (appData.listeners.some(l => l.name === name)) {
+        showToast("同じ名前のリスナーが既に存在します");
+        return;
+      }
+
+      appData.listeners.push({
+        id: "l_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        name,
+        balance
+      });
+
+      nameInput.value = "";
+      balInput.value = "0";
+      await saveData();
+      renderAll();
+      showToast(`${name}さんを追加しました`);
+    }
+
+    async function updateListenerBalance(listenerId) {
+      const input = document.getElementById(`editBal_${listenerId}`);
+      if (!input) return;
+      const newVal = Math.max(0, Math.floor(Number(input.value) || 0));
+      const listener = appData.listeners.find(l => l.id === listenerId);
+      if (!listener) return;
+
+      const diff = newVal - listener.balance;
+      listener.balance = newVal;
+
+      if (diff !== 0) {
+        appData.history.unshift({
+          id: "hist_" + Date.now(),
+          name: listener.name,
+          type: diff > 0 ? "earn" : "spend",
+          amount: Math.abs(diff),
+          memo: "ライバーによる残高直接調整",
+          status: "approved",
+          createdAt: new Date().toISOString(),
+          resolvedAt: new Date().toISOString()
+        });
+      }
+
+      await saveData();
+      renderAll();
+      showToast(`${listener.name}さんの残高を更新しました`);
+    }
+
+    function confirmDeleteListener(listenerId) {
+      const listener = appData.listeners.find(l => l.id === listenerId);
+      if (!listener) return;
+      openConfirm(
+        "リスナーの削除",
+        `「${listener.name}」（残高：${formatNum(listener.balance)} ${CURRENCY_NAME}）を削除しますか？この操作は取り消せません。`,
+        async () => {
+          appData.listeners = appData.listeners.filter(l => l.id !== listenerId);
+          await saveData();
+          renderAll();
+          showToast(`${listener.name}さんを削除しました`);
+        }
+      );
+    }
+
+    function renderAdminHistory() {
+      const container = document.getElementById("adminHistoryContainer");
+      if (!container) return;
+      if (appData.history.length === 0) {
+        container.innerHTML = `<div class="text-center py-4 text-xs text-[#7C5A43]">履歴はありません</div>`;
+        return;
+      }
+      container.innerHTML = appData.history.map(item => `
+        <div class="bank-card-subtle rounded-lg px-3 py-2 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <span class="font-bold text-[#3A1F0D]">${escapeHtml(item.name)}</span>
+            <span class="text-[#8c6510] font-bold ml-1">${formatNum(item.amount)} ${CURRENCY_NAME}</span>
+            <span class="text-[10px] text-[#7C5A43] ml-1">${escapeHtml(item.memo || "")}</span>
+            <span class="block text-[10px] text-[#a17d63]">${formatDate(item.createdAt)}</span>
+          </div>
+          <button
+            type="button"
+            onclick="deleteHistoryItem('${item.id}')"
+            class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 font-bold shrink-0"
+          >削除</button>
+        </div>
+      `).join("");
+    }
+
+    async function deleteHistoryItem(historyId) {
+      appData.history = appData.history.filter(h => h.id !== historyId);
+      await saveData();
+      renderAll();
+      showToast("履歴を1件削除しました");
+    }
+
+    function confirmClearAllHistory() {
+      if (appData.history.length === 0) {
+        showToast("削除する履歴がありません");
+        return;
+      }
+      openConfirm(
+        "履歴の全消去",
+        "表示されている履歴ログをすべて削除しますか？（現在の残高には影響しません）",
+        async () => {
+          appData.history = [];
+          await saveData();
+          renderAll();
+          showToast("履歴をすべて消去しました");
+        }
+      );
+    }
+
+    async function changeAdminPassword(e) {
+      e.preventDefault();
+      const input = document.getElementById("newAdminPassword");
+      const nextPw = input.value.trim();
+      if (nextPw.length < 4) {
+        showToast("パスワードは4文字以上で設定してください");
+        return;
+      }
+      appData.password = nextPw;
+      input.value = "";
+      await saveData();
+      showToast("管理パスワードを更新しました");
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `terupy_bank_backup_${dateStr}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("バックアップファイルを書き出しました");
+    }
+
+    function importBackupJson(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          appData = normalizeData(parsed);
+          await saveData();
+          renderAll();
+          showToast("バックアップデータを復元しました");
+        } catch (err) {
+          console.error(err);
+          showToast("JSONファイルの読み込みに失敗しました");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    // =========================================================================
+    // 初期化処理
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      const hasFirebase = Boolean(getFirebaseEndpoint());
+      const syncBtn = document.getElementById("syncBtn");
+      const storageInfo = document.getElementById("storageModeInfo");
+
+      if (hasFirebase) {
+        syncBtn.classList.remove("hidden");
+        storageInfo.textContent = "保存先：Firebase Realtime Database（5秒ごとに自動同期）";
+        pollTimer = setInterval(() => {
+          if (!document.hidden) loadData(true);
+        }, 5000);
+      } else {
+        storageInfo.textContent = "保存先：このブラウザ内（localStorage）※Firebase URLを設定するとクラウド同期できます";
+      }
+
+      loadData(true);
+    });
+  </script>
+</body>
+</html>
